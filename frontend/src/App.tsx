@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { checkBlockchainConnection } from "./lib/blockchain";
 import RoleManagement from "./pages/RoleManagement";
 import CreateRelease from "./pages/CreateRelease";
+import Releases from "./pages/Releases";
 
 export default function App() {
 
@@ -28,9 +29,11 @@ export default function App() {
               path="/releases/create"
               element={<CreateRelease />}
             />
+            <Route path="/releases" element={<Releases />} />
 
             {navigation
-              .filter((item) => item.path !== "/" && item.path !== "/roles" && item.path !== "/releases/create")
+              .filter((item) => item.path !== "/" && item.path !== "/roles" && item.path !== "/releases/create" &&
+                item.path !== "/releases")
               .map((item) => (
                 <Route
                   key={item.path}

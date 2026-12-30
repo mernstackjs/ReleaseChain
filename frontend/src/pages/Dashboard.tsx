@@ -7,13 +7,30 @@ import {
     Plus,
 } from "lucide-react";
 
+
 import { Link } from "react-router";
 import StatCard from "../components/ui/StatCard";
 import ReleaseTable from "../components/releases/ReleaseTable";
-import type { Release } from "../types/release";
+import { useReleases } from "../hooks/useReleases";
 
 export default function Dashboard() {
-    const releases: Release[] = [];
+    const { releases, loading, error } = useReleases();
+
+    if (loading) {
+        return (
+            <div className="p-12 text-center text-muted">
+                Loading blockchain data...
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-6 text-red-400">
+                {error}
+            </div>
+        );
+    }
 
     const stats = [
         {
