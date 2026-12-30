@@ -95,3 +95,52 @@ export async function getAllReleases(): Promise<Release[]> {
 
     return releases.reverse();
 }
+
+
+export async function submitQADecision(
+    account: Address,
+    releaseId: bigint,
+    approved: boolean
+) {
+    const { request } = await publicClient.simulateContract({
+        ...releaseChainContract,
+        functionName: "qaDecision",
+        args: [releaseId, approved],
+        account,
+    });
+
+    const hash = await walletClient.writeContract(request);
+
+    const receipt =
+        await publicClient.waitForTransactionReceipt({ hash });
+
+    if (receipt.status !== "success") {
+        throw new Error("QA decision failed");
+    }
+
+    return hash;
+}
+
+export async function submitManagerDecision(
+    account: Address,
+    releaseId: bigint,
+    approved: boolean
+) {
+    const { request } = await publicClient.simulateContract({
+        ...releaseChainContract,
+        functionName: "managerDecision",
+        args: [releaseId, approved],
+        account,
+    });
+
+    const hash = await walletClient.writeContract(request);
+
+    const receipt =
+        await publicClient.waitForTransactionReceipt({ hash });
+
+    if (receipt.status !== "success") {
+        throw new Error("Manager decision failed");
+    }
+
+    return hash;
+}

@@ -8,6 +8,8 @@ import { checkBlockchainConnection } from "./lib/blockchain";
 import RoleManagement from "./pages/RoleManagement";
 import CreateRelease from "./pages/CreateRelease";
 import Releases from "./pages/Releases";
+import QAReview from "./pages/QAReview";
+import ManagerReview from "./pages/ManagerReview";
 
 export default function App() {
 
@@ -30,10 +32,15 @@ export default function App() {
               element={<CreateRelease />}
             />
             <Route path="/releases" element={<Releases />} />
-
+            <Route path="/qa-review" element={<QAReview />} />
+            <Route
+              path="/manager-review"
+              element={<ManagerReview />}
+            />
             {navigation
               .filter((item) => item.path !== "/" && item.path !== "/roles" && item.path !== "/releases/create" &&
-                item.path !== "/releases")
+                item.path !== "/releases" && item.path !== "/qa-review" &&
+                item.path !== "/manager-review")
               .map((item) => (
                 <Route
                   key={item.path}
