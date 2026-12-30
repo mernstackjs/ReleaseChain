@@ -5,6 +5,7 @@ import { navigation } from "./config/navigation";
 import { WalletProvider } from "./context/WalletContext";
 import { useEffect } from "react";
 import { checkBlockchainConnection } from "./lib/blockchain";
+import RoleManagement from "./pages/RoleManagement";
 
 export default function App() {
 
@@ -21,9 +22,10 @@ export default function App() {
         <Routes>
           <Route element={<DashboardLayout />}>
             <Route index element={<Dashboard />} />
+            <Route path="/roles" element={<RoleManagement />} />
 
             {navigation
-              .filter((item) => item.path !== "/")
+              .filter((item) => item.path !== "/" && item.path !== "/roles")
               .map((item) => (
                 <Route
                   key={item.path}
