@@ -1,43 +1,44 @@
-import {
-    useState,
-    useEffect,
-    useCallback,
-} from "react";
-
-import type { AuditEvent } from "../types/audit";
+import { useState, useEffect, useCallback } from "react";
 import { getAuditHistory } from "../lib/audit";
+import { getErrorMessage } from "../lib/errors";
+import type { AuditEvent } from "../types/audit";
 
 export function useAudit() {
     const [events, setEvents] = useState<AuditEvent[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [error, setError] = useState<string | null>(null);
 
     const refresh = useCallback(async () => {
         setLoading(true);
-        setError("");
+        setError(null);
 
         try {
-            const data = await getAuditHistory();
-            setEvents(data);
+            setEvents(await getAuditHistory());
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to load audit history"
-            );
+            setError(getErrorMessage(err));
         } finally {
             setLoading(false);
         }
     }, []);
 
     useEffect(() => {
-        void refresh();
-    }, [refresh]);
+        let active = true;
 
-    return {
-        events,
-        loading,
-        error,
-        refresh,
-    };
+        getAuditHistory()
+            .then((data) => {
+                if (active) setEvents(data);
+            })
+            .catch((err) => {
+                if (active) setError(getErrorMessage(err));
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    return { events, loading, error, refresh };
 }

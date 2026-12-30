@@ -1,11 +1,8 @@
-import {
-    createContext,
-    useState,
-    useCallback,
-} from "react";
-
+import { useState, useCallback } from "react";
 import type { ReactNode } from "react";
 import type { Address } from "viem";
+
+import { WalletContext } from "./wallet-context";
 
 import {
     publicClient,
@@ -13,27 +10,31 @@ import {
     releaseChainContract,
 } from "../config/blockchain";
 
-type WalletContextType = {
-    account: Address | null;
-    accounts: Address[];
-    role: string;
-    loading: boolean;
-    error: string | null;
-    connect: () => Promise<void>;
-    selectAccount: (address: Address) => Promise<void>;
-    disconnect: () => void;
-    refreshRole: () => Promise<void>;
-};
-
-export const WalletContext =
-    createContext<WalletContextType | null>(null);
-
 const roleNames: Record<number, string> = {
     0: "Unassigned",
     1: "Developer",
     2: "QA",
     3: "Manager",
 };
+
+async function getRole(address: Address) {
+    const admin = await publicClient.readContract({
+        ...releaseChainContract,
+        functionName: "admin",
+    }) as Address;
+
+    if (admin.toLowerCase() === address.toLowerCase()) {
+        return "Administrator";
+    }
+
+    const result = await publicClient.readContract({
+        ...releaseChainContract,
+        functionName: "roles",
+        args: [address],
+    });
+
+    return roleNames[Number(result)] ?? "Unknown";
+}
 
 export function WalletProvider({
     children,
@@ -46,25 +47,6 @@ export function WalletProvider({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    async function getRole(address: Address) {
-        const admin = await publicClient.readContract({
-            ...releaseChainContract,
-            functionName: "admin",
-        }) as Address;
-
-        if (admin.toLowerCase() === address.toLowerCase()) {
-            return "Administrator";
-        }
-
-        const result = await publicClient.readContract({
-            ...releaseChainContract,
-            functionName: "roles",
-            args: [address],
-        });
-
-        return roleNames[Number(result)] ?? "Unknown";
-    }
-
     const selectAccount = useCallback(async (address: Address) => {
         setLoading(true);
         setError(null);
@@ -76,7 +58,9 @@ export function WalletProvider({
             setRole(currentRole);
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Connection failed"
+                err instanceof Error
+                    ? err.message
+                    : "Connection failed"
             );
         } finally {
             setLoading(false);
@@ -99,7 +83,9 @@ export function WalletProvider({
             await selectAccount(addresses[0]);
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Connection failed"
+                err instanceof Error
+                    ? err.message
+                    : "Connection failed"
             );
         } finally {
             setLoading(false);

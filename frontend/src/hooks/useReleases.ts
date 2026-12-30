@@ -1,11 +1,7 @@
-import {
-    useState,
-    useEffect,
-    useCallback,
-} from "react";
-
-import type { Release } from "../types/release";
+import { useState, useEffect, useCallback } from "react";
 import { getAllReleases } from "../lib/releases";
+import { getErrorMessage } from "../lib/errors";
+import type { Release } from "../types/release";
 
 export function useReleases() {
     const [releases, setReleases] = useState<Release[]>([]);
@@ -17,27 +13,32 @@ export function useReleases() {
         setError(null);
 
         try {
-            const data = await getAllReleases();
-            setReleases(data);
+            setReleases(await getAllReleases());
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to load releases"
-            );
+            setError(getErrorMessage(err));
         } finally {
             setLoading(false);
         }
     }, []);
 
     useEffect(() => {
-        void refresh();
-    }, [refresh]);
+        let active = true;
 
-    return {
-        releases,
-        loading,
-        error,
-        refresh,
-    };
+        getAllReleases()
+            .then((data) => {
+                if (active) setReleases(data);
+            })
+            .catch((err) => {
+                if (active) setError(getErrorMessage(err));
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    return { releases, loading, error, refresh };
 }

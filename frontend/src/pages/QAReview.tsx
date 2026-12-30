@@ -37,7 +37,10 @@ export default function QAReview() {
     ) {
         if (!account || role !== "QA") return;
 
-        if (approved && !verified[releaseId.toString()]) {
+        if (
+            approved &&
+            !verified[`${account}-${releaseId.toString()}`]
+        ) {
             setError("Verify the artifact before approving.");
             return;
         }
@@ -151,12 +154,13 @@ export default function QAReview() {
                     </div>
 
                     <ArtifactVerification
+                        key={`${account}-${release.id.toString()}`}
                         expectedHash={release.artifactHash}
-                        disabled={processing}
+                        disabled={processing !== null}
                         onVerified={(value) =>
                             setVerified((previous) => ({
                                 ...previous,
-                                [release.id.toString()]: value,
+                                [`${account}-${release.id.toString()}`]: value,
                             }))
                         }
                     />
@@ -165,7 +169,7 @@ export default function QAReview() {
                         <button
                             disabled={
                                 processing ||
-                                !verified[release.id.toString()]
+                                !verified[`${account}-${release.id.toString()}`]
                             }
                             onClick={() =>
                                 void handleDecision(release.id, true)
