@@ -2,34 +2,47 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
 import { navigation } from "./config/navigation";
+import { WalletProvider } from "./context/WalletContext";
+import { useEffect } from "react";
+import { checkBlockchainConnection } from "./lib/blockchain";
 
 export default function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<DashboardLayout />}>
-          <Route index element={<Dashboard />} />
 
-          {navigation
-            .filter((item) => item.path !== "/")
-            .map((item) => (
-              <Route
-                key={item.path}
-                path={item.path}
-                element={
-                  <section>
-                    <h1 className="text-3xl font-bold">
-                      {item.label}
-                    </h1>
-                    <p className="mt-2 text-muted">
-                      Under development
-                    </p>
-                  </section>
-                }
-              />
-            ))}
-        </Route>
-      </Routes>
-    </BrowserRouter>
+  useEffect(() => {
+    checkBlockchainConnection()
+      .then((result) => {
+        console.log("Blockchain connected:", result);
+      })
+      .catch(console.error);
+  }, []);
+  return (
+    <WalletProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<DashboardLayout />}>
+            <Route index element={<Dashboard />} />
+
+            {navigation
+              .filter((item) => item.path !== "/")
+              .map((item) => (
+                <Route
+                  key={item.path}
+                  path={item.path}
+                  element={
+                    <section>
+                      <h1 className="text-3xl font-bold">
+                        {item.label}
+                      </h1>
+                      <p className="mt-2 text-muted">
+                        Under development
+                      </p>
+                    </section>
+                  }
+                />
+              ))}
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </WalletProvider>
   );
 }

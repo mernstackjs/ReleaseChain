@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_39-c173338964ae11a38254f385962c29610c241eb0",
+  "solcVersion": "0.8.39",
+  "solcLongVersion": "0.8.39+commit.ce47f2c8",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.25.0"
+  },
+  "userSourceNameMap": {
+    "contracts/ReleaseChain.sol": "project/contracts/ReleaseChain.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "osaka",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/ReleaseChain.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.39;\n\ncontract ReleaseChain {\n    enum Role {\n        None,\n        Developer,\n        QA,\n        Manager\n    }\n\n    enum Status {\n        PendingQA,\n        QAApproved,\n        QARejected,\n        Approved,\n        Rejected\n    }\n\n    struct Release {\n        uint256 id;\n        string version;\n        bytes32 artifactHash;\n        address developer;\n        address qaApprover;\n        address managerApprover;\n        Status status;\n        uint256 createdAt;\n    }\n\n    address public immutable admin;\n    uint256 public releaseCount;\n\n    mapping(address => Role) public roles;\n    mapping(uint256 => Release) public releases;\n\n    event RoleAssigned(address indexed account, Role role);\n    event RoleRevoked(address indexed account, Role previousRole);\n    event ReleaseRegistered(\n        uint256 indexed releaseId,\n        address indexed developer,\n        string version,\n        bytes32 artifactHash\n    );\n\n    event QADecision(\n        uint256 indexed releaseId,\n        address indexed approver,\n        bool approved\n    );\n\n    event ManagerDecision(\n        uint256 indexed releaseId,\n        address indexed approver,\n        bool approved\n    );\n\n    constructor() {\n        admin = msg.sender;\n    }\n\n    modifier onlyAdmin() {\n        require(msg.sender == admin, \"Only admin\");\n        _;\n    }\n\n    modifier onlyRole(Role requiredRole) {\n        require(roles[msg.sender] == requiredRole, \"Unauthorized role\");\n        _;\n    }\n\n    modifier releaseExists(uint256 releaseId) {\n        require(\n            releaseId > 0 && releaseId <= releaseCount,\n            \"Release does not exist\"\n        );\n        _;\n    }\n\n    function assignRole(address account, Role role) external onlyAdmin {\n        require(account != address(0), \"Invalid address\");\n        require(account != admin, \"Admin cannot hold approval roles\");\n        require(role != Role.None, \"Invalid role\");\n        require(roles[account] == Role.None, \"Account already has a role\");\n\n        roles[account] = role;\n\n        emit RoleAssigned(account, role);\n    }\n\n    function revokeRole(address account) external onlyAdmin {\n        Role previousRole = roles[account];\n\n        require(previousRole != Role.None, \"Account has no role\");\n\n        roles[account] = Role.None;\n\n        emit RoleRevoked(account, previousRole);\n    }\n\n    function registerRelease(\n        string calldata version,\n        bytes32 artifactHash\n    ) external onlyRole(Role.Developer) returns (uint256) {\n        require(bytes(version).length > 0, \"Version is required\");\n        require(artifactHash != bytes32(0), \"Invalid artifact hash\");\n\n        releaseCount++;\n\n        uint256 releaseId = releaseCount;\n\n        releases[releaseId] = Release({\n            id: releaseId,\n            version: version,\n            artifactHash: artifactHash,\n            developer: msg.sender,\n            qaApprover: address(0),\n            managerApprover: address(0),\n            status: Status.PendingQA,\n            createdAt: block.timestamp\n        });\n\n        emit ReleaseRegistered(releaseId, msg.sender, version, artifactHash);\n\n        return releaseId;\n    }\n\n    function qaDecision(\n        uint256 releaseId,\n        bool approved\n    ) external onlyRole(Role.QA) releaseExists(releaseId) {\n        Release storage release = releases[releaseId];\n\n        require(\n            release.status == Status.PendingQA,\n            \"Release is not pending QA\"\n        );\n\n        require(\n            msg.sender != release.developer,\n            \"Developer cannot approve own release\"\n        );\n\n        release.qaApprover = msg.sender;\n\n        release.status = approved ? Status.QAApproved : Status.QARejected;\n\n        emit QADecision(releaseId, msg.sender, approved);\n    }\n    function managerDecision(\n        uint256 releaseId,\n        bool approved\n    ) external onlyRole(Role.Manager) releaseExists(releaseId) {\n        Release storage release = releases[releaseId];\n\n        require(release.status == Status.QAApproved, \"QA approval required\");\n\n        require(\n            msg.sender != release.developer,\n            \"Developer cannot approve own release\"\n        );\n\n        require(\n            msg.sender != release.qaApprover,\n            \"QA and manager must be different\"\n        );\n\n        release.managerApprover = msg.sender;\n\n        release.status = approved ? Status.Approved : Status.Rejected;\n\n        emit ManagerDecision(releaseId, msg.sender, approved);\n    }\n}\n"
+      }
+    }
+  }
+}
