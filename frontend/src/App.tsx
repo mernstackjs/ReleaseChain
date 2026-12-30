@@ -11,6 +11,7 @@ import Releases from "./pages/Releases";
 import QAReview from "./pages/QAReview";
 import ManagerReview from "./pages/ManagerReview";
 import AuditHistory from "./pages/AuditHistory";
+import AIReview from "./pages/AIReview";
 
 export default function App() {
 
@@ -42,6 +43,7 @@ export default function App() {
               path="/audit-history"
               element={<AuditHistory />}
             />
+            <Route path="/ai-review" element={<AIReview />} />
             {navigation
               .filter((item) => item.path !== "/" && item.path !== "/roles" && item.path !== "/releases/create" &&
                 item.path !== "/releases" && item.path !== "/qa-review" &&
