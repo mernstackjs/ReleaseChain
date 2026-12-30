@@ -10,6 +10,7 @@ import CreateRelease from "./pages/CreateRelease";
 import Releases from "./pages/Releases";
 import QAReview from "./pages/QAReview";
 import ManagerReview from "./pages/ManagerReview";
+import AuditHistory from "./pages/AuditHistory";
 
 export default function App() {
 
@@ -37,10 +38,15 @@ export default function App() {
               path="/manager-review"
               element={<ManagerReview />}
             />
+            <Route
+              path="/audit-history"
+              element={<AuditHistory />}
+            />
             {navigation
               .filter((item) => item.path !== "/" && item.path !== "/roles" && item.path !== "/releases/create" &&
                 item.path !== "/releases" && item.path !== "/qa-review" &&
-                item.path !== "/manager-review")
+                item.path !== "/manager-review" &&
+                item.path !== "/audit-history")
               .map((item) => (
                 <Route
                   key={item.path}
