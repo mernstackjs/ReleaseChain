@@ -36,6 +36,25 @@ contract ReleaseChain {
 
     event RoleAssigned(address indexed account, Role role);
     event RoleRevoked(address indexed account, Role previousRole);
+    event ReleaseRegistered(
+        uint256 indexed releaseId,
+        address indexed developer,
+        string version,
+        bytes32 artifactHash
+    );
+
+    event QADecision(
+        uint256 indexed releaseId,
+        address indexed approver,
+        bool approved
+    );
+
+    event ManagerDecision(
+        uint256 indexed releaseId,
+        address indexed approver,
+        bool approved
+    );
+
     constructor() {
         admin = msg.sender;
     }
@@ -47,6 +66,14 @@ contract ReleaseChain {
 
     modifier onlyRole(Role requiredRole) {
         require(roles[msg.sender] == requiredRole, "Unauthorized role");
+        _;
+    }
+
+    modifier releaseExists(uint256 releaseId) {
+        require(
+            releaseId > 0 && releaseId <= releaseCount,
+            "Release does not exist"
+        );
         _;
     }
 
@@ -70,13 +97,6 @@ contract ReleaseChain {
 
         emit RoleRevoked(account, previousRole);
     }
-
-    event ReleaseRegistered(
-        uint256 indexed releaseId,
-        address indexed developer,
-        string version,
-        bytes32 artifactHash
-    );
 
     function registerRelease(
         string calldata version,
@@ -103,5 +123,52 @@ contract ReleaseChain {
         emit ReleaseRegistered(releaseId, msg.sender, version, artifactHash);
 
         return releaseId;
+    }
+
+    function qaDecision(
+        uint256 releaseId,
+        bool approved
+    ) external onlyRole(Role.QA) releaseExists(releaseId) {
+        Release storage release = releases[releaseId];
+
+        require(
+            release.status == Status.PendingQA,
+            "Release is not pending QA"
+        );
+
+        require(
+            msg.sender != release.developer,
+            "Developer cannot approve own release"
+        );
+
+        release.qaApprover = msg.sender;
+
+        release.status = approved ? Status.QAApproved : Status.QARejected;
+
+        emit QADecision(releaseId, msg.sender, approved);
+    }
+    function managerDecision(
+        uint256 releaseId,
+        bool approved
+    ) external onlyRole(Role.Manager) releaseExists(releaseId) {
+        Release storage release = releases[releaseId];
+
+        require(release.status == Status.QAApproved, "QA approval required");
+
+        require(
+            msg.sender != release.developer,
+            "Developer cannot approve own release"
+        );
+
+        require(
+            msg.sender != release.qaApprover,
+            "QA and manager must be different"
+        );
+
+        release.managerApprover = msg.sender;
+
+        release.status = approved ? Status.Approved : Status.Rejected;
+
+        emit ManagerDecision(releaseId, msg.sender, approved);
     }
 }
