@@ -1,20 +1,35 @@
-import { BrowserRouter } from "react-router";
-import Sidebar from "./components/layout/Sidebar";
+import { BrowserRouter, Route, Routes } from "react-router";
+import DashboardLayout from "./components/layout/DashboardLayout";
+import Dashboard from "./pages/Dashboard";
+import { navigation } from "./config/navigation";
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Sidebar />
+      <Routes>
+        <Route element={<DashboardLayout />}>
+          <Route index element={<Dashboard />} />
 
-      <main className="min-h-screen p-8 lg:ml-64">
-        <h1 className="text-3xl font-bold">
-          Overview
-        </h1>
-
-        <p className="mt-2 text-muted">
-          Monitor your software release pipeline.
-        </p>
-      </main>
+          {navigation
+            .filter((item) => item.path !== "/")
+            .map((item) => (
+              <Route
+                key={item.path}
+                path={item.path}
+                element={
+                  <section>
+                    <h1 className="text-3xl font-bold">
+                      {item.label}
+                    </h1>
+                    <p className="mt-2 text-muted">
+                      Under development
+                    </p>
+                  </section>
+                }
+              />
+            ))}
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }
