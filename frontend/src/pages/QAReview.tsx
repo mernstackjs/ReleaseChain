@@ -156,7 +156,7 @@ export default function QAReview() {
                     <ArtifactVerification
                         key={`${account}-${release.id.toString()}`}
                         expectedHash={release.artifactHash}
-                        disabled={processing !== null}
+                        disabled={processing}
                         onVerified={(value) =>
                             setVerified((previous) => ({
                                 ...previous,
