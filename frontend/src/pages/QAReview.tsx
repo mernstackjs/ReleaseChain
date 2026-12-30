@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
-
+import { getErrorMessage } from "../lib/errors";
 import { useWallet } from "../hooks/useWallet";
 import { useReleases } from "../hooks/useReleases";
 import { submitQADecision } from "../lib/releases";
@@ -61,11 +61,7 @@ export default function QAReview() {
 
             await refresh();
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "QA decision failed"
-            );
+            setError(getErrorMessage(err));
         } finally {
             setProcessing(false);
         }

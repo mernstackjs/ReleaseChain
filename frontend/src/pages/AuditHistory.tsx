@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import { getErrorMessage } from "../lib/errors";
 import {
     History,
     RefreshCw,
@@ -42,8 +42,8 @@ export default function AuditHistory() {
             setCopied(hash);
 
             setTimeout(() => setCopied(""), 2000);
-        } catch {
-            setCopyError("Unable to copy transaction hash.");
+        } catch (err) {
+            setCopyError(getErrorMessage(err));
         }
     }
 

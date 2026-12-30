@@ -6,7 +6,7 @@ import {
     ShieldAlert,
     CircleCheck,
 } from "lucide-react";
-
+import { getErrorMessage } from "../lib/errors";
 import type { Hex } from "viem";
 
 import { useWallet } from "../hooks/useWallet";
@@ -37,8 +37,8 @@ export default function CreateRelease() {
         try {
             const hash = await calculateFileHash(selectedFile);
             setArtifactHash(hash);
-        } catch {
-            setError("Unable to calculate artifact hash.");
+        } catch (err) {
+            setError(getErrorMessage(err));
         } finally {
             setHashing(false);
         }
@@ -70,11 +70,7 @@ export default function CreateRelease() {
             setFile(null);
             setArtifactHash(null);
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Registration failed"
-            );
+            setError(getErrorMessage(err));
         } finally {
             setLoading(false);
         }

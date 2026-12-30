@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ShieldCheck, UsersRound } from "lucide-react";
 import type { Address } from "viem";
-
+import { getErrorMessage } from "../lib/errors";
 import { useWallet } from "../hooks/useWallet";
 
 import {
@@ -34,9 +34,7 @@ export default function RoleManagement() {
 
             setAccountRoles(Object.fromEntries(results));
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Unable to load roles"
-            );
+            setError(getErrorMessage(err));
         }
     }
 
@@ -53,9 +51,7 @@ export default function RoleManagement() {
             setMessage("Role assigned successfully.");
             await loadRoles();
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Assignment failed"
-            );
+            setError(getErrorMessage(err));
         } finally {
             setLoading(false);
         }
@@ -74,9 +70,7 @@ export default function RoleManagement() {
             setMessage("Role revoked successfully.");
             await loadRoles();
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Removal failed"
-            );
+            setError(getErrorMessage(err));
         } finally {
             setLoading(false);
         }

@@ -5,7 +5,7 @@ import {
     UserCheck,
     Fingerprint,
 } from "lucide-react";
-
+import { getErrorMessage } from "../lib/errors";
 import { useWallet } from "../hooks/useWallet";
 import { useReleases } from "../hooks/useReleases";
 import { submitManagerDecision } from "../lib/releases";
@@ -54,11 +54,7 @@ export default function ManagerReview() {
 
             await refresh();
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Manager decision failed"
-            );
+            setError(getErrorMessage(err));
         } finally {
             setProcessing(false);
         }
