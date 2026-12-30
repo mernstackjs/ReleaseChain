@@ -70,4 +70,38 @@ contract ReleaseChain {
 
         emit RoleRevoked(account, previousRole);
     }
+
+    event ReleaseRegistered(
+        uint256 indexed releaseId,
+        address indexed developer,
+        string version,
+        bytes32 artifactHash
+    );
+
+    function registerRelease(
+        string calldata version,
+        bytes32 artifactHash
+    ) external onlyRole(Role.Developer) returns (uint256) {
+        require(bytes(version).length > 0, "Version is required");
+        require(artifactHash != bytes32(0), "Invalid artifact hash");
+
+        releaseCount++;
+
+        uint256 releaseId = releaseCount;
+
+        releases[releaseId] = Release({
+            id: releaseId,
+            version: version,
+            artifactHash: artifactHash,
+            developer: msg.sender,
+            qaApprover: address(0),
+            managerApprover: address(0),
+            status: Status.PendingQA,
+            createdAt: block.timestamp
+        });
+
+        emit ReleaseRegistered(releaseId, msg.sender, version, artifactHash);
+
+        return releaseId;
+    }
 }
